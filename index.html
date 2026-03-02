@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Subscription ROI Justifier — Primary/Secondary Work Metrics</title>
+  <style>
+    :root{
+      --bg:#071b12;
+      --panel:#0b2419;
+      --panel2:#0e2c1f;
+      --card:#103324;
+      --text:#e7f6ee;
+      --muted:#b8d8c8;
+      --line:rgba(255,255,255,.12);
+      --accent:#44e39a;
+      --accent2:#7ff0c3;
+      --warn:#ffcc66;
+      --bad:#ff7a7a;
+      --good:#66ffb3;
+      --shadow:0 18px 50px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(68,227,154,.18), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(127,240,195,.12), transparent 55%),
+                  linear-gradient(180deg, #061710, #04110b);
+      color:var(--text);
+    }
+    a{color:var(--accent2)}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+    header{
+      display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+      padding:18px 18px 12px;border:1px solid var(--line);border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(16,51,36,.75), rgba(11,36,25,.55));
+      box-shadow:var(--shadow);
+    }
+    .title h1{margin:0;font-size:20px;letter-spacing:.2px}
+    .title p{margin:6px 0 0;color:var(--muted);max-width:880px;line-height:1.35}
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    button,.btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:650;
+      letter-spacing:.15px;
+      transition:.15s transform,.15s background,.15s border-color;
+    }
+    button:hover{transform:translateY(-1px);background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+    button:active{transform:translateY(0)}
+    button.primary{
+      background: linear-gradient(180deg, rgba(68,227,154,.22), rgba(68,227,154,.10));
+      border-color: rgba(68,227,154,.35);
+    }
+    button.danger{
+      background: linear-gradient(180deg, rgba(255,122,122,.18), rgba(255,122,122,.08));
+      border-color: rgba(255,122,122,.30);
+    }
+
+    .grid{display:grid;grid-template-columns: 1.05fr .95fr; gap:16px;margin-top:16px}
+    @media (max-width: 980px){ .grid{grid-template-columns: 1fr} }
+
+    .panel{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(11,36,25,.65), rgba(10,28,20,.45));
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      background: rgba(255,255,255,.03);
+    }
+    .panel .hd h2{margin:0;font-size:15px}
+    .panel .hd .sub{color:var(--muted);font-size:12px}
+    .panel .bd{padding:16px}
+
+    .two{display:grid;grid-template-columns: 1fr 1fr; gap:12px}
+    @media (max-width: 700px){ .two{grid-template-columns:1fr} }
+
+    .field label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    .field input,.field select,.field textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      outline:none;
+    }
+    .field textarea{min-height:70px;resize:vertical}
+    .field input::placeholder,.field textarea::placeholder{color:rgba(231,246,238,.45)}
+    .help{margin-top:6px;color:rgba(184,216,200,.9);font-size:12px;line-height:1.35}
+
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color:var(--muted);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+      transition:.15s background,.15s border-color,.15s transform;
+    }
+    .chip:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+    .chip.on{
+      border-color: rgba(68,227,154,.35);
+      color: var(--text);
+      background: rgba(68,227,154,.10);
+    }
+
+    .tableWrap{overflow:auto;border-radius:14px;border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;min-width:860px;background:rgba(255,255,255,.02)}
+    th,td{padding:10px 10px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+    th{font-size:12px;color:var(--muted);text-align:left;background:rgba(255,255,255,.03);position:sticky;top:0}
+    td{font-size:13px}
+    .mono{font-variant-numeric: tabular-nums}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 10px;border-radius:999px;border:1px solid var(--line);
+      font-size:12px;color:var(--muted);background:rgba(255,255,255,.03)
+    }
+    .pill.good{border-color:rgba(102,255,179,.35);color:rgba(231,246,238,.95);background:rgba(102,255,179,.10)}
+    .pill.bad{border-color:rgba(255,122,122,.35);color:rgba(231,246,238,.95);background:rgba(255,122,122,.10)}
+    .pill.warn{border-color:rgba(255,204,102,.35);color:rgba(231,246,238,.95);background:rgba(255,204,102,.10)}
+    .small{font-size:12px;color:var(--muted);line-height:1.35}
+    .kpiGrid{display:grid;grid-template-columns: repeat(3, 1fr); gap:12px}
+    @media (max-width: 700px){ .kpiGrid{grid-template-columns:1fr} }
+    .kpi{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(16,51,36,.55), rgba(10,28,20,.35));
+      border-radius:14px;
+      padding:12px 12px;
+    }
+    .kpi .lab{font-size:12px;color:var(--muted)}
+    .kpi .val{margin-top:6px;font-size:18px;font-weight:800}
+    .kpi .note{margin-top:6px;font-size:12px;color:rgba(184,216,200,.9);line-height:1.35}
+    canvas{width:100%;height:230px;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .row > *{flex:1}
+    .rightTools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+    .muted{color:var(--muted)}
+    .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+    .foot{
+      margin-top:14px;color:rgba(184,216,200,.9);font-size:12px;line-height:1.45;
+      padding:12px 14px;border:1px dashed rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.03)
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Subscription ROI Justifier (HTML App) — Primary & Secondary Work Classification</h1>
+        <p>
+          Add a subscription (SaaS/app/tool), classify the <b>Primary Work</b> it performs (core business value)
+          and the <b>Secondary Work</b> it supports (enabling/adjacent value). The calculator converts benefits into
+          defensible metrics: <b>monthly value</b>, <b>ROI</b>, <b>break-even</b>, and <b>cost-per-outcome</b>.
+        </p>
+      </div>
+      <div class="toolbar">
+        <button class="primary" id="btnAddSample" aria-label="Add sample subscriptions">Add Samples</button>
+        <button id="btnExport" aria-label="Export data as JSON">Export JSON</button>
+        <button id="btnImport" aria-label="Import data from JSON">Import JSON</button>
+        <button class="danger" id="btnClearAll" aria-label="Clear all subscriptions">Clear All</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: INPUT -->
+      <section class="panel" aria-label="Subscription input panel">
+        <div class="hd">
+          <div>
+            <h2>1) Add / Edit Subscription</h2>
+            <div class="sub">Classify work + enter cost + quantify benefits (time, revenue, risk, quality).</div>
+          </div>
+          <div class="rightTools">
+            <span class="pill" id="modePill">Mode: Add</span>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="two">
+            <div class="field">
+              <label for="subName">Subscription / Tool Name</label>
+              <input id="subName" type="text" placeholder="e.g., Kit (ConvertKit), Notion, Canva, Zapier" />
+              <div class="help">Use the name your audience recognizes.</div>
+            </div>
+            <div class="field">
+              <label for="appType">App Type (template)</label>
+              <select id="appType">
+                <option value="custom">Custom / Other</option>
+                <option value="email">Email marketing / CRM</option>
+                <option value="payments">Payments / Checkout</option>
+                <option value="hosting">Hosting / Deployment</option>
+                <option value="analytics">Analytics / Tracking</option>
+                <option value="automation">Automation (Zapier-like)</option>
+                <option value="design">Design / Creative</option>
+                <option value="ai">AI assistant / Writing / Coding</option>
+                <option value="pm">Project management / Docs</option>
+                <option value="security">Security / Backups</option>
+              </select>
+              <div class="help">Pick a template to auto-fill common primary/secondary work tags.</div>
+            </div>
+
+            <div class="field">
+              <label for="monthlyCost">Monthly Cost</label>
+              <input id="monthlyCost" type="number" min="0" step="0.01" placeholder="e.g., 29" />
+              <div class="help">Enter the true monthly cost (include annual-plan prorate if needed).</div>
+            </div>
+            <div class="field">
+              <label for="seatCount">Seats / Users (optional)</label>
+              <input id="seatCount" type="number" min="1" step="1" placeholder="e.g., 1" />
+              <div class="help">Used for “cost per seat” and “cost per user served” metrics.</div>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="two">
+            <div class="field">
+              <label>Primary Work (pick 1–3)</label>
+              <div class="chips" id="primaryChips" aria-label="Primary work chips"></div>
+              <div class="help">Primary = the job you’d pay for even if everything else was removed.</div>
+            </div>
+            <div class="field">
+              <label>Secondary Work (pick 0–5)</label>
+              <div class="chips" id="secondaryChips" aria-label="Secondary work chips"></div>
+              <div class="help">Secondary = enabling value (integration, reporting, compliance, support, etc.).</div>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="panel" style="background:rgba(255,255,255,.02);border-radius:14px;border:1px solid var(--line)">
+            <div class="bd">
+              <div class="row" style="margin-bottom:10px">
+                <div class="field">
+                  <label for="valuationMode">How do you justify value?</label>
+                  <select id="valuationMode">
+                    <option value="time">Time Saved → $ Value</option>
+                    <option value="revenue">Revenue Lift / New Sales</option>
+                    <option value="risk">Risk Reduction / Avoided Loss</option>
+                    <option value="quality">Quality & Speed (mixed)</option>
+                    <option value="combo" selected>Combo (recommended)</option>
+                  </select>
+                  <div class="help">“Combo” lets you defend a subscription from multiple angles.</div>
+                </div>
+                <div class="field">
+                  <label for="hourValue">Value of 1 Hour ($)</label>
+                  <input id="hourValue" type="number" min="0" step="1" placeholder="e.g., 50" />
+                  <div class="help">Your billable rate, opportunity cost, or conservative hourly value.</div>
+                </div>
+              </div>
+
+              <div class="two">
+                <div class="field">
+                  <label for="hoursSaved">Hours Saved per Month</label>
+                  <input id="hoursSaved" type="number" min="0" step="0.25" placeholder="e.g., 6" />
+                  <div class="help">Admin time reduced, automation, faster publishing, fewer meetings, etc.</div>
+                </div>
+                <div class="field">
+                  <label for="revLift">Revenue Lift per Month ($)</label>
+                  <input id="revLift" type="number" min="0" step="1" placeholder="e.g., 250" />
+                  <div class="help">New sales, higher conversion, upsells, better retention, etc.</div>
+                </div>
+                <div class="field">
+                  <label for="avoidedLoss">Avoided Loss per Month ($)</label>
+                  <input id="avoidedLoss" type="number" min="0" step="1" placeholder="e.g., 100" />
+                  <div class="help">Refunds prevented, downtime avoided, compliance issues avoided, etc.</div>
+                </div>
+                <div class="field">
+                  <label for="qualityPoints">Quality Points per Month (0–10)</label>
+                  <input id="qualityPoints" type="number" min="0" max="10" step="1" placeholder="e.g., 4" />
+                  <div class="help">A soft value input. App converts points into $ using a conservative slider below.</div>
+                </div>
+              </div>
+
+              <div style="height:8px"></div>
+
+              <div class="two">
+                <div class="field">
+                  <label for="qualityDollarPerPoint">$ per Quality Point</label>
+                  <input id="qualityDollarPerPoint" type="number" min="0" step="1" placeholder="e.g., 25" />
+                  <div class="help">Example: 1 point = $25/month (fewer revisions, better brand trust, fewer errors).</div>
+                </div>
+                <div class="field">
+                  <label for="outcomeUnits">Outcome Units / Month (optional)</label>
+                  <input id="outcomeUnits" type="number" min="0" step="1" placeholder="e.g., 40" />
+                  <div class="help">Leads handled, invoices sent, pages published, clients served, exports created, etc.</div>
+                </div>
+              </div>
+
+              <div style="height:10px"></div>
+
+              <div class="two">
+                <div class="field">
+                  <label for="confidence">Confidence Level (0–100%)</label>
+                  <input id="confidence" type="number" min="0" max="100" step="5" placeholder="e.g., 70" />
+                  <div class="help">The calculator discounts value by this % to stay defensible.</div>
+                </div>
+                <div class="field">
+                  <label for="notes">Notes / Justification (optional)</label>
+                  <textarea id="notes" placeholder="Briefly explain the evidence: time logs, before/after metrics, customer feedback, etc."></textarea>
+                </div>
+              </div>
+
+              <div style="height:10px"></div>
+
+              <div class="row">
+                <button class="primary" id="btnSave" aria-label="Save subscription">Save Subscription</button>
+                <button id="btnReset" aria-label="Reset form">Reset Form</button>
+                <button class="danger" id="btnCancelEdit" aria-label="Cancel edit" style="display:none">Cancel Edit</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="foot">
+            <b>How “Primary vs Secondary work” helps justify subscriptions:</b><br/>
+            Primary work = the business job the tool directly performs (e.g., email list building, hosting, checkout).<br/>
+            Secondary work = the “support labor” it reduces (integrations, reporting, compliance, collaboration, QA).<br/>
+            When you show both, you’re not just paying for features—you’re paying for <i>outcomes</i> and <i>reduced labor</i>.
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: OUTPUT -->
+      <section class="panel" aria-label="Results panel">
+        <div class="hd">
+          <div>
+            <h2>2) Portfolio Metrics & Justification</h2>
+            <div class="sub">Compare subscriptions, rank by ROI, and generate a defendable “keep/cut/upgrade” story.</div>
+          </div>
+          <div class="rightTools">
+            <div class="field" style="min-width:220px">
+              <label for="filterType" class="sr">Filter</label>
+              <select id="filterType" aria-label="Filter table">
+                <option value="all">Show: All</option>
+                <option value="highROI">Show: High ROI</option>
+                <option value="watch">Show: Watch List</option>
+                <option value="cut">Show: Cut Candidates</option>
+                <option value="primaryOnly">Show: Missing Primary Work</option>
+              </select>
+            </div>
+            <div class="field" style="min-width:220px">
+              <label for="sortBy" class="sr">Sort</label>
+              <select id="sortBy" aria-label="Sort table">
+                <option value="roiDesc">Sort: ROI (high → low)</option>
+                <option value="valueDesc">Sort: Net Value (high → low)</option>
+                <option value="costDesc">Sort: Cost (high → low)</option>
+                <option value="breakevenAsc">Sort: Break-even (fast → slow)</option>
+                <option value="nameAsc">Sort: Name (A → Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="kpiGrid" aria-label="KPI summary">
+            <div class="kpi">
+              <div class="lab">Total Monthly Cost</div>
+              <div class="val mono" id="kpiCost">$0</div>
+              <div class="note" id="kpiCostNote">Across all subscriptions shown.</div>
+            </div>
+            <div class="kpi">
+              <div class="lab">Discounted Monthly Value</div>
+              <div class="val mono" id="kpiValue">$0</div>
+              <div class="note" id="kpiValueNote">Value discounted by confidence % for defensibility.</div>
+            </div>
+            <div class="kpi">
+              <div class="lab">Portfolio ROI</div>
+              <div class="val mono" id="kpiROI">0%</div>
+              <div class="note" id="kpiROINote">(Value − Cost) / Cost.</div>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <canvas id="barChart" aria-label="Bar chart showing net value vs cost"></canvas>
+          <div class="small" style="margin-top:8px">
+            Chart shows <b>Net Value</b> (discounted value − cost) vs <b>Cost</b> per subscription.
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="tableWrap" aria-label="Subscriptions table">
+            <table>
+              <thead>
+                <tr>
+                  <th style="min-width:160px">Subscription</th>
+                  <th style="min-width:140px">Primary Work</th>
+                  <th style="min-width:170px">Secondary Work</th>
+                  <th class="mono">Cost</th>
+                  <th class="mono">Disc. Value</th>
+                  <th class="mono">Net</th>
+                  <th class="mono">ROI</th>
+                  <th class="mono">Break-even</th>
+                  <th class="mono">Cost / Unit</th>
+                  <th>Decision</th>
+                  <th style="min-width:140px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="panel" style="background:rgba(255,255,255,.02);border-radius:14px;border:1px solid var(--line)">
+            <div class="bd">
+              <h3 style="margin:0 0 8px;font-size:14px">3) Justification Script (auto-generated)</h3>
+              <div class="small muted" style="margin-bottom:10px">
+                Copy/paste into a budget request, a board update, or your own “keep/cut” review.
+              </div>
+              <textarea id="script" style="width:100%;min-height:150px"></textarea>
+              <div style="height:10px"></div>
+              <div class="row">
+                <button id="btnCopyScript" aria-label="Copy justification script">Copy Script</button>
+                <button id="btnRegenScript" aria-label="Regenerate script">Regenerate</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <input id="importFile" type="file" accept="application/json" class="sr" />
+
+  <script>
+    // -----------------------------
+    // Subscription ROI Justifier
+    // -----------------------------
+
+    const PRIMARY_TAGS = [
+      "Acquire customers", "Convert leads", "Deliver service", "Collect payments",
+      "Build product", "Publish content", "Automate operations", "Measure performance",
+      "Store knowledge", "Secure data", "Support users", "Manage projects"
+    ];
+
+    const SECONDARY_TAGS = [
+      "Integration", "Reporting", "Compliance", "Collaboration", "Templates",
+      "Onboarding", "Support", "Reliability", "Performance", "Backups",
+      "Brand consistency", "Versioning", "A/B testing", "Permissions", "Audit trail"
+    ];
+
+    const TYPE_PRESETS = {
+      custom: {
+        primary: ["Build product"],
+        secondary: ["Templates","Collaboration"]
+      },
+      email: {
+        primary: ["Acquire customers","Convert leads"],
+        secondary: ["Reporting","A/B testing","Templates","Integration"]
+      },
+      payments: {
+        primary: ["Collect payments"],
+        secondary: ["Compliance","Reporting","Reliability","Support"]
+      },
+      hosting: {
+        primary: ["Deliver service"],
+        secondary: ["Reliability","Performance","Backups"]
+      },
+      analytics: {
+        primary: ["Measure performance"],
+        secondary: ["Reporting","Integration","A/B testing"]
+      },
+      automation: {
+        primary: ["Automate operations"],
+        secondary: ["Integration","Reliability","Audit trail"]
+      },
+      design: {
+        primary: ["Publish content"],
+        secondary: ["Brand consistency","Templates","Collaboration"]
+      },
+      ai: {
+        primary: ["Build product","Publish content"],
+        secondary: ["Templates","Onboarding","Support"]
+      },
+      pm: {
+        primary: ["Manage projects","Store knowledge"],
+        secondary: ["Collaboration","Permissions","Versioning"]
+      },
+      security: {
+        primary: ["Secure data"],
+        secondary: ["Backups","Compliance","Audit trail","Reliability"]
+      }
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    const state = {
+      subs: load(),
+      editingId: null
+    };
+
+    // Build chip UIs
+    function buildChips(container, tags){
+      container.innerHTML = "";
+      tags.forEach(t=>{
+        const d = document.createElement("div");
+        d.className = "chip";
+        d.tabIndex = 0;
+        d.setAttribute("role","button");
+        d.setAttribute("aria-pressed","false");
+        d.textContent = t;
+        d.addEventListener("click", ()=> toggleChip(d));
+        d.addEventListener("keydown", (e)=>{
+          if(e.key === "Enter" || e.key === " "){
+            e.preventDefault(); toggleChip(d);
+          }
+        });
+        container.appendChild(d);
+      });
+    }
+
+    function toggleChip(chip){
+      chip.classList.toggle("on");
+      chip.setAttribute("aria-pressed", chip.classList.contains("on") ? "true" : "false");
+    }
+
+    function setChips(container, values){
+      [...container.querySelectorAll(".chip")].forEach(c=>{
+        const on = values.includes(c.textContent);
+        c.classList.toggle("on", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function getSelectedChips(container){
+      return [...container.querySelectorAll(".chip.on")].map(c=>c.textContent);
+    }
+
+    // Calculations
+    function num(v){ const x = Number(v); return Number.isFinite(x) ? x : 0; }
+    function money(n){
+      const v = Math.round((n + Number.EPSILON) * 100) / 100;
+      return v.toLocaleString(undefined,{style:"currency",currency:"USD"});
+    }
+    function pct(n){
+      const v = Math.round((n + Number.EPSILON) * 10) / 10;
+      return v.toLocaleString(undefined,{maximumFractionDigits:1}) + "%";
+    }
+
+    function compute(sub){
+      const cost = Math.max(0, num(sub.monthlyCost));
+      const hourValue = Math.max(0, num(sub.hourValue));
+      const hoursSaved = Math.max(0, num(sub.hoursSaved));
+      const revLift = Math.max(0, num(sub.revLift));
+      const avoidedLoss = Math.max(0, num(sub.avoidedLoss));
+      const qPoints = Math.min(10, Math.max(0, num(sub.qualityPoints)));
+      const qDollar = Math.max(0, num(sub.qualityDollarPerPoint));
+      const confidence = Math.min(100, Math.max(0, num(sub.confidence || 0)));
+
+      const timeValue = hoursSaved * hourValue;
+      const qualityValue = qPoints * qDollar;
+
+      const rawValue = timeValue + revLift + avoidedLoss + qualityValue;
+      const discountedValue = rawValue * (confidence / 100);
+
+      const net = discountedValue - cost;
+      const roi = cost > 0 ? (net / cost) * 100 : (discountedValue > 0 ? 999 : 0);
+
+      // break-even in months: cost / discountedValue (if discountedValue>0)
+      const breakevenMonths = discountedValue > 0 ? (cost / discountedValue) : Infinity;
+
+      const units = Math.max(0, num(sub.outcomeUnits));
+      const costPerUnit = units > 0 ? cost / units : null;
+
+      // Decision heuristic (simple, explainable)
+      // High ROI: net >= 2*cost OR ROI>=100%
+      // Watch: 0 <= net < cost OR ROI between 0-100
+      // Cut: net < 0 OR ROI < 0
+      let decision = "Watch";
+      let decisionClass = "warn";
+      if(cost === 0 && discountedValue === 0){
+        decision = "Incomplete";
+        decisionClass = "warn";
+      } else if(net >= cost || roi >= 100){
+        decision = "Keep / Scale";
+        decisionClass = "good";
+      } else if(net < 0 || roi < 0){
+        decision = "Cut / Replace";
+        decisionClass = "bad";
+      }
+
+      // Primary work sanity
+      const hasPrimary = (sub.primaryWork || []).length > 0;
+
+      return {
+        cost, hourValue, hoursSaved, timeValue, revLift, avoidedLoss,
+        qPoints, qDollar, qualityValue,
+        rawValue, discountedValue,
+        net, roi,
+        breakevenMonths,
+        costPerUnit,
+        decision, decisionClass,
+        hasPrimary
+      };
+    }
+
+    // Persistence
+    function save(){ localStorage.setItem("sub_roi_justifier_v1", JSON.stringify(state.subs)); }
+    function load(){
+      try{
+        const s = localStorage.getItem("sub_roi_justifier_v1");
+        return s ? JSON.parse(s) : [];
+      }catch(e){ return []; }
+    }
+
+    // UI: Form actions
+    function resetForm(){
+      state.editingId = null;
+      el("modePill").textContent = "Mode: Add";
+      el("subName").value = "";
+      el("appType").value = "custom";
+      el("monthlyCost").value = "";
+      el("seatCount").value = "1";
+      el("valuationMode").value = "combo";
+      el("hourValue").value = "50";
+      el("hoursSaved").value = "";
+      el("revLift").value = "";
+      el("avoidedLoss").value = "";
+      el("qualityPoints").value = "";
+      el("qualityDollarPerPoint").value = "25";
+      el("outcomeUnits").value = "";
+      el("confidence").value = "70";
+      el("notes").value = "";
+
+      setChips(el("primaryChips"), []);
+      setChips(el("secondaryChips"), []);
+
+      el("btnCancelEdit").style.display = "none";
+      el("btnSave").textContent = "Save Subscription";
+    }
+
+    function applyTypePreset(){
+      const t = el("appType").value;
+      const p = TYPE_PRESETS[t] || TYPE_PRESETS.custom;
+      // Respect user picks only if empty; otherwise overwrite with preset (predictable)
+      setChips(el("primaryChips"), p.primary || []);
+      setChips(el("secondaryChips"), p.secondary || []);
+    }
+
+    function gatherForm(){
+      const name = el("subName").value.trim();
+      const sub = {
+        id: state.editingId || crypto.randomUUID(),
+        name,
+        appType: el("appType").value,
+        monthlyCost: num(el("monthlyCost").value),
+        seatCount: Math.max(1, num(el("seatCount").value || 1)),
+        primaryWork: getSelectedChips(el("primaryChips")),
+        secondaryWork: getSelectedChips(el("secondaryChips")),
+        valuationMode: el("valuationMode").value,
+        hourValue: num(el("hourValue").value),
+        hoursSaved: num(el("hoursSaved").value),
+        revLift: num(el("revLift").value),
+        avoidedLoss: num(el("avoidedLoss").value),
+        qualityPoints: num(el("qualityPoints").value),
+        qualityDollarPerPoint: num(el("qualityDollarPerPoint").value),
+        outcomeUnits: num(el("outcomeUnits").value),
+        confidence: num(el("confidence").value),
+        notes: el("notes").value.trim()
+      };
+      return sub;
+    }
+
+    function validate(sub){
+      const errors = [];
+      if(!sub.name) errors.push("Please enter a subscription/tool name.");
+      if(sub.monthlyCost < 0) errors.push("Monthly cost cannot be negative.");
+      if(sub.confidence < 0 || sub.confidence > 100) errors.push("Confidence must be between 0 and 100.");
+      if(sub.primaryWork.length === 0) errors.push("Pick at least one Primary Work tag (1–3 recommended).");
+      return errors;
+    }
+
+    function upsert(sub){
+      const idx = state.subs.findIndex(s=>s.id===sub.id);
+      if(idx >= 0) state.subs[idx] = sub;
+      else state.subs.push(sub);
+      save();
+      render();
+    }
+
+    function editSub(id){
+      const s = state.subs.find(x=>x.id===id);
+      if(!s) return;
+
+      state.editingId = s.id;
+      el("modePill").textContent = "Mode: Edit";
+      el("subName").value = s.name || "";
+      el("appType").value = s.appType || "custom";
+      el("monthlyCost").value = (s.monthlyCost ?? "");
+      el("seatCount").value = (s.seatCount ?? 1);
+      el("valuationMode").value = s.valuationMode || "combo";
+      el("hourValue").value = (s.hourValue ?? 50);
+      el("hoursSaved").value = (s.hoursSaved ?? "");
+      el("revLift").value = (s.revLift ?? "");
+      el("avoidedLoss").value = (s.avoidedLoss ?? "");
+      el("qualityPoints").value = (s.qualityPoints ?? "");
+      el("qualityDollarPerPoint").value = (s.qualityDollarPerPoint ?? 25);
+      el("outcomeUnits").value = (s.outcomeUnits ?? "");
+      el("confidence").value = (s.confidence ?? 70);
+      el("notes").value = (s.notes ?? "");
+
+      setChips(el("primaryChips"), s.primaryWork || []);
+      setChips(el("secondaryChips"), s.secondaryWork || []);
+
+      el("btnCancelEdit").style.display = "inline-block";
+      el("btnSave").textContent = "Update Subscription";
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    function deleteSub(id){
+      state.subs = state.subs.filter(s=>s.id!==id);
+      save();
+      render();
+    }
+
+    // Table filter/sort
+    function applyFilterAndSort(list){
+      const filter = el("filterType").value;
+      const sortBy = el("sortBy").value;
+
+      let out = list.slice();
+
+      out = out.map(s=>({ ...s, _m: compute(s) }));
+
+      if(filter === "highROI"){
+        out = out.filter(x => x._m.net >= x._m.cost || x._m.roi >= 100);
+      } else if(filter === "watch"){
+        out = out.filter(x => x._m.net >= 0 && (x._m.net < x._m.cost) && x._m.roi >= 0);
+      } else if(filter === "cut"){
+        out = out.filter(x => x._m.net < 0 || x._m.roi < 0);
+      } else if(filter === "primaryOnly"){
+        out = out.filter(x => !x._m.hasPrimary);
+      }
+
+      const cmp = {
+        roiDesc: (a,b)=> b._m.roi - a._m.roi,
+        valueDesc: (a,b)=> b._m.net - a._m.net,
+        costDesc: (a,b)=> b._m.cost - a._m.cost,
+        breakevenAsc: (a,b)=> (a._m.breakevenMonths - b._m.breakevenMonths),
+        nameAsc: (a,b)=> (a.name||"").localeCompare(b.name||"")
+      }[sortBy] || ((a,b)=> b._m.roi - a._m.roi);
+
+      out.sort(cmp);
+      return out;
+    }
+
+    // Render
+    function render(){
+      const list = applyFilterAndSort(state.subs);
+
+      // KPIs
+      let totalCost = 0, totalVal = 0, totalNet = 0;
+      list.forEach(s=>{
+        const m = s._m || compute(s);
+        totalCost += m.cost;
+        totalVal += m.discountedValue;
+        totalNet += m.net;
+      });
+
+      el("kpiCost").textContent = money(totalCost);
+      el("kpiValue").textContent = money(totalVal);
+      const portfolioROI = totalCost > 0 ? (totalNet / totalCost) * 100 : 0;
+      el("kpiROI").textContent = pct(portfolioROI);
+
+      el("kpiCostNote").textContent = `Across ${list.length} subscription(s) shown.`;
+      el("kpiValueNote").textContent = `Discounted value: ${money(totalVal)} (confidence-adjusted).`;
+      el("kpiROINote").textContent = totalCost > 0
+        ? `Net ${money(totalNet)} on ${money(totalCost)} cost.`
+        : `Add costs to compute portfolio ROI.`;
+
+      // Table rows
+      const tbody = el("rows");
+      tbody.innerHTML = "";
+
+      list.forEach(s=>{
+        const m = s._m || compute(s);
+
+        const tr = document.createElement("tr");
+
+        const primaryTxt = (s.primaryWork||[]).slice(0,3).join(", ");
+        const secondaryTxt = (s.secondaryWork||[]).slice(0,5).join(", ");
+
+        const breakeven = (m.breakevenMonths === Infinity)
+          ? "—"
+          : (m.breakevenMonths < 0.01 ? "<0.1 mo" : (Math.round(m.breakevenMonths*10)/10 + " mo"));
+
+        const costPerUnit = (m.costPerUnit == null) ? "—" : money(m.costPerUnit);
+
+        const roiPill = document.createElement("span");
+        roiPill.className = "pill " + (m.roi >= 100 ? "good" : (m.roi < 0 ? "bad" : "warn"));
+        roiPill.textContent = pct(m.roi);
+
+        const decisionPill = document.createElement("span");
+        decisionPill.className = "pill " + m.decisionClass;
+        decisionPill.textContent = m.decision;
+
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:800">${escapeHtml(s.name||"")}</div>
+            <div class="small">${labelType(s.appType)} · seats: <span class="mono">${num(s.seatCount||1)}</span></div>
+          </td>
+          <td>${escapeHtml(primaryTxt || "—")}</td>
+          <td>${escapeHtml(secondaryTxt || "—")}</td>
+          <td class="mono">${money(m.cost)}</td>
+          <td class="mono">${money(m.discountedValue)}</td>
+          <td class="mono">${money(m.net)}</td>
+          <td class="mono" id="roiCell_${s.id}"></td>
+          <td class="mono">${breakeven}</td>
+          <td class="mono">${costPerUnit}</td>
+          <td id="decisionCell_${s.id}"></td>
+          <td>
+            <button class="btn" data-act="edit" data-id="${s.id}">Edit</button>
+            <button class="btn danger" data-act="del" data-id="${s.id}">Delete</button>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+        el(`roiCell_${s.id}`).appendChild(roiPill);
+        el(`decisionCell_${s.id}`).appendChild(decisionPill);
+      });
+
+      // Bind row action buttons (event delegation)
+      tbody.querySelectorAll("button[data-act]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const id = btn.getAttribute("data-id");
+          const act = btn.getAttribute("data-act");
+          if(act==="edit") editSub(id);
+          if(act==="del"){
+            if(confirm("Delete this subscription?")) deleteSub(id);
+          }
+        });
+      });
+
+      // Chart & script
+      drawChart(list);
+      generateScript(list, totalCost, totalVal, portfolioROI);
+    }
+
+    function labelType(t){
+      const map = {
+        custom:"Custom/Other",
+        email:"Email marketing/CRM",
+        payments:"Payments/Checkout",
+        hosting:"Hosting/Deployment",
+        analytics:"Analytics/Tracking",
+        automation:"Automation",
+        design:"Design/Creative",
+        ai:"AI assistant",
+        pm:"Project management/Docs",
+        security:"Security/Backups"
+      };
+      return map[t] || "Custom/Other";
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // Chart: net vs cost bars
+    function drawChart(list){
+      const c = el("barChart");
+      const ctx = c.getContext("2d");
+
+      // handle devicePixelRatio
+      const dpr = window.devicePixelRatio || 1;
+      const rect = c.getBoundingClientRect();
+      c.width = Math.floor(rect.width * dpr);
+      c.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+
+      // clear
+      ctx.clearRect(0,0,rect.width,rect.height);
+
+      const padding = 14;
+      const W = rect.width, H = rect.height;
+      const innerW = W - padding*2;
+      const innerH = H - padding*2;
+
+      // get data
+      const items = list.slice(0,8); // show up to 8
+      const vals = items.map(s=>{
+        const m = s._m || compute(s);
+        return { name: s.name, cost: m.cost, net: m.net };
+      });
+
+      const maxAbs = Math.max(1, ...vals.map(v=> Math.max(v.cost, Math.abs(v.net))));
+      const barW = innerW / Math.max(1, vals.length);
+      const zeroY = padding + innerH*0.62;
+
+      // background grid
+      ctx.strokeStyle = "rgba(255,255,255,.10)";
+      ctx.lineWidth = 1;
+      for(let i=0;i<4;i++){
+        const y = padding + (innerH/4)*i;
+        ctx.beginPath(); ctx.moveTo(padding,y); ctx.lineTo(W-padding,y); ctx.stroke();
+      }
+
+      // axes
+      ctx.strokeStyle = "rgba(255,255,255,.18)";
+      ctx.beginPath(); ctx.moveTo(padding, zeroY); ctx.lineTo(W-padding, zeroY); ctx.stroke();
+
+      // bars
+      vals.forEach((v,i)=>{
+        const x0 = padding + i*barW + 8;
+        const bw = Math.max(18, barW - 16);
+
+        // cost bar (always up from bottom baseline area)
+        const costH = (v.cost / maxAbs) * (innerH*0.55);
+        const costY = (padding + innerH) - costH;
+        ctx.fillStyle = "rgba(255,255,255,.14)";
+        roundRect(ctx, x0, costY, bw, costH, 10, true, false);
+
+        // net bar around zero line
+        const netH = (Math.abs(v.net) / maxAbs) * (innerH*0.45);
+        const netY = v.net >= 0 ? (zeroY - netH) : zeroY;
+        ctx.fillStyle = v.net >= 0 ? "rgba(68,227,154,.35)" : "rgba(255,122,122,.30)";
+        roundRect(ctx, x0, netY, bw, netH, 10, true, false);
+
+        // labels
+        ctx.fillStyle = "rgba(231,246,238,.92)";
+        ctx.font = "12px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial";
+        const name = (v.name || "").length > 12 ? (v.name.slice(0,12) + "…") : (v.name || "");
+        ctx.fillText(name, x0, padding + innerH + 6);
+
+        ctx.fillStyle = "rgba(184,216,200,.95)";
+        ctx.font = "11px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial";
+        ctx.fillText("Net " + (Math.round(v.net)), x0, padding + 12);
+      });
+
+      // legend
+      ctx.fillStyle = "rgba(184,216,200,.95)";
+      ctx.font = "12px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial";
+      ctx.fillText("Cost (gray)  |  Net Value (green/red)", padding, padding + innerH - 8);
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke){
+      if(w < 2*r) r = w/2;
+      if(h < 2*r) r = h/2;
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y, x+w, y+h, r);
+      ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r);
+      ctx.arcTo(x, y, x+w, y, r);
+      ctx.closePath();
+      if(fill) ctx.fill();
+      if(stroke) ctx.stroke();
+    }
+
+    // Script generator
+    function generateScript(list, totalCost, totalVal, portfolioROI){
+      const kept = list.filter(s=>{
+        const m = s._m || compute(s);
+        return m.decision === "Keep / Scale";
+      });
+      const cut = list.filter(s=>{
+        const m = s._m || compute(s);
+        return m.decision === "Cut / Replace";
+      });
+      const watch = list.filter(s=>{
+        const m = s._m || compute(s);
+        return m.decision === "Watch";
+      });
+
+      const top3 = list.slice(0,3).map(s=>{
+        const m = s._m || compute(s);
+        return `• ${s.name}: cost ${money(m.cost)}, discounted value ${money(m.discountedValue)}, ROI ${pct(m.roi)}. Primary work: ${(s.primaryWork||[]).join(", ") || "—"}.`;
+      }).join("\n");
+
+      const lines = [];
+      lines.push("SUBSCRIPTION BUDGET JUSTIFICATION (AUTO-GENERATED)");
+      lines.push("--------------------------------------------------");
+      lines.push(`Portfolio (current view): total monthly cost = ${money(totalCost)}; discounted monthly value = ${money(totalVal)}; portfolio ROI = ${pct(portfolioROI)}.`);
+      lines.push("");
+      lines.push("Primary vs Secondary Work framing:");
+      lines.push("• Primary Work = the direct business job the subscription performs (the core reason to pay).");
+      lines.push("• Secondary Work = enabling support labor it reduces (integration, reporting, compliance, collaboration, reliability).");
+      lines.push("");
+      lines.push("Top drivers (highest ROI / net value):");
+      lines.push(top3 || "• (Add subscriptions to generate.)");
+      lines.push("");
+      lines.push(`Decisions summary: Keep/Scale = ${kept.length}; Watch = ${watch.length}; Cut/Replace = ${cut.length}.`);
+      if(cut.length){
+        lines.push("");
+        lines.push("Cut/Replace candidates (negative net value after confidence discount):");
+        cut.slice(0,5).forEach(s=>{
+          const m = s._m || compute(s);
+          lines.push(`• ${s.name}: net ${money(m.net)} on cost ${money(m.cost)}. Improve measurement, downgrade plan, or replace with cheaper alternative.`);
+        });
+      }
+      if(watch.length){
+        lines.push("");
+        lines.push("Watch list (near break-even — strengthen justification):");
+        watch.slice(0,5).forEach(s=>{
+          const m = s._m || compute(s);
+          const be = (m.breakevenMonths === Infinity) ? "—" : (Math.round(m.breakevenMonths*10)/10 + " months");
+          lines.push(`• ${s.name}: ROI ${pct(m.roi)}, break-even ~ ${be}. Action: track hours saved + attach evidence (before/after metrics).`);
+        });
+      }
+      lines.push("");
+      lines.push("Evidence to attach (recommended):");
+      lines.push("• 2-week time log (minutes saved by automation).");
+      lines.push("• Before/after conversion, retention, refund rate, or publishing cadence.");
+      lines.push("• Risk events avoided (downtime, chargebacks, compliance issues).");
+      el("script").value = lines.join("\n");
+    }
+
+    // Import / Export
+    function exportJSON(){
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        subs: state.subs
+      };
+      const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "subscription-roi-justifier.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSONFile(file){
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const data = JSON.parse(String(reader.result||"{}"));
+          const subs = Array.isArray(data.subs) ? data.subs : (Array.isArray(data) ? data : []);
+          // sanitize
+          state.subs = subs.map(s => ({
+            id: s.id || crypto.randomUUID(),
+            name: String(s.name||"").trim(),
+            appType: s.appType || "custom",
+            monthlyCost: num(s.monthlyCost),
+            seatCount: Math.max(1, num(s.seatCount||1)),
+            primaryWork: Array.isArray(s.primaryWork) ? s.primaryWork : [],
+            secondaryWork: Array.isArray(s.secondaryWork) ? s.secondaryWork : [],
+            valuationMode: s.valuationMode || "combo",
+            hourValue: num(s.hourValue || 0),
+            hoursSaved: num(s.hoursSaved || 0),
+            revLift: num(s.revLift || 0),
+            avoidedLoss: num(s.avoidedLoss || 0),
+            qualityPoints: num(s.qualityPoints || 0),
+            qualityDollarPerPoint: num(s.qualityDollarPerPoint || 0),
+            outcomeUnits: num(s.outcomeUnits || 0),
+            confidence: num(s.confidence || 0),
+            notes: String(s.notes||"")
+          }));
+          save();
+          render();
+          alert("Import complete.");
+        }catch(e){
+          alert("Import failed: invalid JSON.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Samples
+    function addSamples(){
+      const samples = [
+        {
+          name:"Kit (ConvertKit)",
+          appType:"email",
+          monthlyCost: 49,
+          seatCount: 1,
+          primaryWork:["Acquire customers","Convert leads"],
+          secondaryWork:["Automation","Reporting","Templates","Integration"].filter(Boolean),
+          valuationMode:"combo",
+          hourValue: 50,
+          hoursSaved: 4,
+          revLift: 250,
+          avoidedLoss: 0,
+          qualityPoints: 3,
+          qualityDollarPerPoint: 25,
+          outcomeUnits: 120, // leads
+          confidence: 70,
+          notes:"Email automations + better follow-up increases conversions and reduces manual broadcast time."
+        },
+        {
+          name:"Vercel Pro",
+          appType:"hosting",
+          monthlyCost: 20,
+          seatCount: 1,
+          primaryWork:["Deliver service"],
+          secondaryWork:["Reliability","Performance","Backups"],
+          valuationMode:"risk",
+          hourValue: 50,
+          hoursSaved: 1,
+          revLift: 0,
+          avoidedLoss: 80,
+          qualityPoints: 2,
+          qualityDollarPerPoint: 20,
+          outcomeUnits: 500, // visits served
+          confidence: 75,
+          notes:"Reduced downtime + faster deploys; avoided loss estimates based on missed sales during outages."
+        },
+        {
+          name:"Zapier Starter",
+          appType:"automation",
+          monthlyCost: 29,
+          seatCount: 1,
+          primaryWork:["Automate operations"],
+          secondaryWork:["Integration","Audit trail","Reliability"],
+          valuationMode:"time",
+          hourValue: 50,
+          hoursSaved: 3.5,
+          revLift: 50,
+          avoidedLoss: 0,
+          qualityPoints: 2,
+          qualityDollarPerPoint: 15,
+          outcomeUnits: 60, // tasks
+          confidence: 65,
+          notes:"Automations remove repetitive admin + reduce missed follow-ups."
+        }
+      ].map(s=>({ id: crypto.randomUUID(), ...s }));
+
+      state.subs = state.subs.concat(samples);
+      save();
+      render();
+    }
+
+    // Events
+    function wire(){
+      buildChips(el("primaryChips"), PRIMARY_TAGS);
+      buildChips(el("secondaryChips"), SECONDARY_TAGS);
+
+      el("appType").addEventListener("change", applyTypePreset);
+
+      el("btnSave").addEventListener("click", ()=>{
+        const sub = gatherForm();
+        const errors = validate(sub);
+        if(errors.length){
+          alert(errors.join("\n"));
+          return;
+        }
+        upsert(sub);
+        resetForm();
+      });
+
+      el("btnReset").addEventListener("click", resetForm);
+      el("btnCancelEdit").addEventListener("click", resetForm);
+
+      el("btnClearAll").addEventListener("click", ()=>{
+        if(confirm("Clear ALL subscriptions from this app?")){
+          state.subs = [];
+          save();
+          render();
+          resetForm();
+        }
+      });
+
+      el("btnAddSample").addEventListener("click", addSamples);
+
+      el("filterType").addEventListener("change", render);
+      el("sortBy").addEventListener("change", render);
+
+      el("btnExport").addEventListener("click", exportJSON);
+      el("btnImport").addEventListener("click", ()=> el("importFile").click());
+      el("importFile").addEventListener("change", (e)=>{
+        const f = e.target.files && e.target.files[0];
+        if(f) importJSONFile(f);
+        e.target.value = "";
+      });
+
+      el("btnCopyScript").addEventListener("click", ()=>{
+        const txt = el("script").value;
+        navigator.clipboard.writeText(txt).then(()=> alert("Script copied."));
+      });
+      el("btnRegenScript").addEventListener("click", ()=> render());
+
+      // Set reasonable defaults
+      if(!el("hourValue").value) el("hourValue").value = "50";
+      if(!el("seatCount").value) el("seatCount").value = "1";
+      if(!el("confidence").value) el("confidence").value = "70";
+      if(!el("qualityDollarPerPoint").value) el("qualityDollarPerPoint").value = "25";
+
+      // Initial render
+      render();
+    }
+
+    // Initialize
+    wire();
+    window.addEventListener("resize", ()=> render());
+    resetForm();
+
+    // If existing data, keep it; else apply a gentle preset for custom
+    if(state.subs.length === 0){
+      applyTypePreset();
+      render();
+    }
+  </script>
+</body>
+</html>
